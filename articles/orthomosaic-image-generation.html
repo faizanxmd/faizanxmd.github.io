@@ -271,8 +271,8 @@
         of images of a particular ground, taken by their drone, into an orthomosaic image.
     </p>
     <p>
-        So first, I had to understand how an orthomosaic differs from a normal panoramic image which
-        is taken by a camera. I asked Gemini Neon to make me some visualizations:
+        So first, I had to understand how an orthomosaic image differs from a normal panoramic image
+        taken by our normal cameras. I asked Gemini Neon to make me some visualizations:
     </p>
 
     <!-- VIZ 1: Panorama vs Orthomosaic -->
@@ -303,10 +303,11 @@
         Here, we can see that in a regular photo, tall objects shift outward and the sizes of the
         objects which are closer are larger. Due to this stretching, we cannot get accurate
         measurements to use for analysis and processing for the drones. Also, we lose details like
-        the cars on the road.
+        the cars on the road, and never get the exact place a pixel is located or the height of the
+        pixels.
     </p>
     <p>
-        This way, we get a true flat 2D representation of the image.
+        An orthomosaic with a 3D depth model basically solves all the above issues.
     </p>
     <p>
         So the next question I got was: don't we lose depth when we convert this into a flat 2D
@@ -314,14 +315,15 @@
         the entire image and combine it with the orthomosaic view.
     </p>
     <p>
-        Here is how the whole process of making this starts (the pipeline):
+        Here is how the whole process of making this starts (the pipeline). I didn't worry too much
+        about words like SfM or DSM — understanding the visualizations was way more important.
     </p>
 
     <h2>1. Feature Mapping</h2>
     <p>
-        So here, we basically look at our dataset, fix some points across all images, and call them
-        key points. Now we match all these points. You can see some red lines, which means features
-        are not mapped properly, so we run them through a filter to clean these errors.
+        So here, we basically look at our dataset and fix some points called key points across all
+        images. Next, we match all these points — you can see some red lines where features are not
+        mapped properly, so we run them through a filter to clean these errors.
     </p>
 
     <!-- VIZ 2: Feature Mapping & RANSAC -->
@@ -414,13 +416,12 @@
 
     <h2>3. Dense Multi-View Stereo (MVS) &amp; Digital Surface Model (DSM)</h2>
     <p>
-        Basically, now we use the key points and their depth we got from step 2 to build a sparse
-        model.
+        Basically, now we use the key points and the depth of those points to build a 3D model.
     </p>
     <ul>
         <li>First, we start by plotting some sparse key points with their depth estimation.</li>
-        <li>Then we make this more dense by adding more points. It is called a Dense MVS cloud.</li>
-        <li>Now we apply a 3D textured mesh on this Dense MVS cloud to create a DSM elevation map by making a textured surface.</li>
+        <li>Then we make this more dense by adding more points, and it is called a Dense MVS cloud.</li>
+        <li>Now we apply a continuous mesh on this Dense MVS cloud to create a DSM elevation map.</li>
     </ul>
 
     <!-- VIZ 4: Sparse -> Dense MVS -> DSM 3D Rotatable Canvas -->
@@ -450,7 +451,7 @@
 
     <h2>4. Georeferencing</h2>
     <p>
-        This step means mapping the points in our photo to actual coordinates. This helps us scale
+        This step means mapping the pixels in our photo to actual coordinates. This helps us scale
         the image properly and also find actual distances between points/pixels.
     </p>
 
@@ -480,7 +481,7 @@
 
     <h2>5. Final Output</h2>
     <p>
-        We get this orthomosaic view with the depth of each pixel and its actual coordinate. Hover
+        We get this orthomosaic view with the depth of each pixel and its actual coordinates. Hover
         or tap anywhere on the map below (or jump to a landmark) to inspect it.
     </p>
 
