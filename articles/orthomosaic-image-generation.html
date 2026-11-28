@@ -286,7 +286,7 @@
         </div>
         <div class="viz-controls">
             <div class="viz-slider-wrap">
-                <label for="ortho-slider">Projection</label>
+                <label for="ortho-slider">Drag to compare</label>
                 <input type="range" id="ortho-slider" min="0" max="100" value="0">
             </div>
             <div class="viz-pills">
@@ -466,7 +466,7 @@
         </div>
         <div class="viz-controls">
             <div class="viz-slider-wrap">
-                <label for="geo-slider">GCP Alignment</label>
+                <label for="geo-slider">Drag to align</label>
                 <input type="range" id="geo-slider" min="0" max="100" value="0">
             </div>
             <div class="viz-pills">
@@ -481,8 +481,13 @@
 
     <h2>5. Final Output</h2>
     <p>
-        We get this orthomosaic view with the depth of each pixel and its actual coordinates. Hover
-        or tap anywhere on the map below (or jump to a landmark) to inspect it.
+        Once we have the georeferenced 3D surface, the pipeline projects every photo straight down
+        onto it — removing the leaning buildings we saw at the very start. We get this orthomosaic
+        view with the depth of each pixel and its actual coordinates.
+    </p>
+    <p>
+        Hover anywhere on the map below to inspect a pixel, or click any two points to measure the
+        real distance between them.
     </p>
 
     <!-- VIZ 6: Final Output Inspector -->
@@ -492,7 +497,7 @@
             <span class="viz-badge" id="final-badge">Asphalt Road</span>
         </div>
         <div class="viz-stage">
-            <svg id="final-svg" class="viz-map-svg" viewBox="0 0 600 280" role="img" aria-label="Interactive orthomosaic map showing pixel coordinates, UTM coordinates, and elevation"></svg>
+            <svg id="final-svg" class="viz-map-svg" viewBox="0 0 600 280" role="img" aria-label="Interactive orthomosaic map showing pixel coordinates, UTM coordinates, elevation, and real-world distance measurement"></svg>
         </div>
         <div class="viz-controls">
             <div class="viz-pills">
@@ -500,6 +505,7 @@
                 <button type="button" class="viz-btn" data-spot="stands">Concrete Stands</button>
                 <button type="button" class="viz-btn" data-spot="tree">Tall Tree</button>
                 <button type="button" class="viz-btn active" data-spot="road">Asphalt Road</button>
+                <button type="button" class="viz-btn" id="final-clear-ruler">Clear Ruler</button>
             </div>
         </div>
         <div class="viz-stats">
@@ -515,23 +521,19 @@
                 <span class="viz-stat-k">DSM Elevation (Z)</span>
                 <span class="viz-stat-v" id="final-z">0.1 m (Asphalt Road)</span>
             </div>
+            <div class="viz-stat">
+                <span class="viz-stat-k">Measured Distance</span>
+                <span class="viz-stat-v" id="final-dist">Click 2 points</span>
+            </div>
         </div>
     </div>
 
     <h2>Running the Pipeline</h2>
     <p>
-        Now, the whole process I explained above is usually done with ODM via OrbStack (like Docker)
-        and Python scripts.
-    </p>
-    <p>
-        I did not focus a lot on the pipeline and just used the standard one which Gemini Neon
-        recommended for my machine. Gemini Neon used this pipeline to run all the scripts inside an
-        OrbStack container and then gave me the outputs.
-    </p>
-    <p>
-        I chose this setup because it produces all the stuff we need — like the orthomosaic, DSM
-        cloud, etc. — in one seamless run using a standard procedure and scripts. I did do the run
-        with a RAM limit due to the constraints of my machine.
+        Now, the whole process I explained above is usually done with ODM via OrbStack (with a RAM
+        limit) and Python scripts. This is the standard pipeline setup that Gemini Neon recommended
+        to make the orthomosaic, DSM cloud, etc. in one seamless run using a standard procedure and
+        scripts.
     </p>
     <p>
         This was my first time dealing with these concepts, and I had a great experience seeing them
@@ -1200,6 +1202,8 @@
             const pxEl = document.getElementById("final-px");
             const utmEl = document.getElementById("final-utm");
             const zEl = document.getElementById("final-z");
+            const distEl = document.getElementById("final-dist");
+            const clearBtn = document.getElementById("final-clear-ruler");
             const btns = document.querySelectorAll("[data-spot]");
 
             const spots = {
@@ -1265,12 +1269,61 @@
             el("rect", { x: 40, y: 216, width: 520, height: 36, fill: "#d8d1be", stroke: "#b5ac95" }, mapG);
             el("line", { x1: 52, y1: 234, x2: 548, y2: 234, stroke: "#b58900", "stroke-width": 1.5, "stroke-dasharray": "9 8" }, mapG);
 
+            // Ruler overlay (click two points to measure real distance in meters)
+            const rulerG = el("g", { "pointer-events": "none" }, svg);
+            let pins = [];
+
             // Crosshair overlay
             const crossG = el("g", { "pointer-events": "none" }, svg);
             const hLine = el("line", { x1: 0, x2: 600, stroke: "#cb4b16", "stroke-width": 1.1, opacity: 0.7 }, crossG);
             const vLine = el("line", { y1: 0, y2: 280, stroke: "#cb4b16", "stroke-width": 1.1, opacity: 0.7 }, crossG);
             const ring = el("circle", { r: 7, fill: "none", stroke: "#cb4b16", "stroke-width": 1.8 }, crossG);
             const dot = el("circle", { r: 2.2, fill: "#cb4b16" }, crossG);
+
+            function toUtm(x, y) {
+                const px = ((x - 40) / 520) * 5159;
+                const py = ((y - 24) / 236) * 3269;
+                return {
+                    px: Math.round(px),
+                    py: Math.round(py),
+                    east: 778104.12 + px * 0.03,
+                    north: 1441975.13 - py * 0.03
+                };
+            }
+
+            function renderRuler() {
+                rulerG.innerHTML = "";
+                if (pins.length === 0) {
+                    distEl.textContent = "Click 2 points";
+                    return;
+                }
+                if (pins.length === 2) {
+                    const [a, b] = pins;
+                    el("line", {
+                        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+                        stroke: "#17638f", "stroke-width": 2, "stroke-dasharray": "5 3"
+                    }, rulerG);
+                    const ua = toUtm(a.x, a.y), ub = toUtm(b.x, b.y);
+                    const distM = Math.hypot(ub.east - ua.east, ub.north - ua.north).toFixed(1);
+                    distEl.textContent = `${distM} m`;
+
+                    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 12;
+                    el("rect", {
+                        x: mx - 30, y: my - 11, width: 60, height: 18, rx: 9,
+                        fill: "#17638f"
+                    }, rulerG);
+                    el("text", {
+                        x: mx, y: my + 2, "text-anchor": "middle",
+                        fill: "#fdf6e3", "font-size": 10.5, "font-weight": 600,
+                        "font-family": "ui-monospace, monospace"
+                    }, rulerG).textContent = `${distM} m`;
+                } else {
+                    distEl.textContent = "Click 2nd point…";
+                }
+                pins.forEach(p => {
+                    el("circle", { cx: p.x, cy: p.y, r: 5, fill: "#17638f", stroke: "#fdf6e3", "stroke-width": 1.8 }, rulerG);
+                });
+            }
 
             function inspect(x, y, activeKey = null) {
                 x = Math.max(40, Math.min(560, x));
@@ -1280,15 +1333,12 @@
                 ring.setAttribute("cx", x); ring.setAttribute("cy", y);
                 dot.setAttribute("cx", x); dot.setAttribute("cy", y);
 
-                const px = Math.round(((x - 40) / 520) * 5159);
-                const py = Math.round(((y - 24) / 236) * 3269);
-                const east = (778104.12 + px * 0.03).toFixed(1);
-                const north = (1441975.13 - py * 0.03).toFixed(1);
+                const u = toUtm(x, y);
                 const info = classify(x, y);
 
                 badge.textContent = info.name;
-                pxEl.textContent = `(${px}, ${py})`;
-                utmEl.textContent = `${east} E, ${north} N`;
+                pxEl.textContent = `(${u.px}, ${u.py})`;
+                utmEl.textContent = `${u.east.toFixed(1)} E, ${u.north.toFixed(1)} N`;
                 zEl.textContent = info.z;
 
                 btns.forEach(b => b.classList.toggle("active", activeKey && b.dataset.spot === activeKey));
@@ -1304,8 +1354,18 @@
                 inspect(x, y);
             });
             svg.addEventListener("pointerdown", e => {
-                const [x, y] = pointerPos(e);
+                const [rawX, rawY] = pointerPos(e);
+                const x = Math.max(40, Math.min(560, rawX));
+                const y = Math.max(24, Math.min(260, rawY));
                 inspect(x, y);
+                if (pins.length >= 2) pins = [];
+                pins.push({ x, y });
+                renderRuler();
+            });
+
+            clearBtn.addEventListener("click", () => {
+                pins = [];
+                renderRuler();
             });
 
             btns.forEach(b => b.addEventListener("click", () => {
@@ -1313,6 +1373,7 @@
                 inspect(s.x, s.y, b.dataset.spot);
             }));
 
+            renderRuler();
             inspect(spots.road.x, spots.road.y, "road");
         })();
     })();
