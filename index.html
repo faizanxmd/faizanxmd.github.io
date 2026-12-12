@@ -1,46 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Faizan</title>
-    <meta name="description" content="Faizan's personal site — writing and links.">
-
-    <link rel="icon" type="image/jpeg" href="assets/favicon.jpg">
+    <meta name="description" content="Faizan’s essays on technology, politics and everyday life, plus a collection of good links.">
+    <link rel="icon" href="assets/favicon.jpg">
     <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-    <h1>Faizan</h1>
-
-    <p class="tagline">
-        <a href="https://github.com/FaizanXMD">GitHub</a> ·
-        <a href="https://medium.com/@FaizanXMD">Medium</a> ·
-        <a href="https://x.com/FaizanXMD07">X</a> ·
-        <a href="mailto:faizanxmd@gmail.com">Say hi</a>
-    </p>
-
-
-    <h2>Writing</h2>
-    <!-- To add a piece: copy a line below, change the date, link, and title. -->
-    <ul>
-        <li><a href="articles/how-to-make-good-eggs.html">How to Make Good Eggs</a></li>
-        <li><a href="articles/orthomosaic-image-generation.html">Orthomosaic Image Generation</a></li>
-        <li><a href="articles/midterm-elections-2026.html">Midterm Elections 2026</a></li>
-        <li><a href="articles/us-election.html">US Election 2024</a></li>
-    </ul>
-
-
-    <h2>Good links</h2>
-
-    <ul>
-        <li><a href="https://grahamduncan.blog/whats-going-on-here/">What's Going On Here?</a> — graham duncan</li>
-        <li><a href="https://robinpnalex.github.io/">Lil Mo</a></li>
-        <li><a href="https://beej.us/guide/bgc/">Beej's Guide to C</a></li>
-        <li><a href="https://www.youtube.com/watch?v=PHe0bXAIuk0">How The Economic Machine Works by Ray Dalio</a></li>
-    </ul>
-
+<body class="home">
+    <header>
+        <div>
+            <h1>Faizan</h1>
+            <nav aria-label="Find me online">
+                <a href="https://github.com/FaizanXMD">GitHub</a>
+                <a href="https://medium.com/@FaizanXMD">Medium</a>
+                <a href="https://x.com/FaizanXMD07">X</a>
+                <a href="mailto:faizanxmd@gmail.com">Say hi</a>
+            </nav>
+        </div>
+        <img src="assets/favicon.jpg" alt="" width="86" height="96">
+    </header>
+    <main>
+        <section>
+            <h2>Writing</h2>
+            <ul class="writing">
+                <li>
+                    <time datetime="2026-12-05">5 Dec 2026</time>
+                    <a href="articles/how-to-make-good-eggs.html">How to Make Good Eggs</a>
+                    <p>2 eggs, god knows how much salt, but somehow it's perfect all the time.</p>
+                </li>
+                <li>
+                    <time datetime="2026-11-29">29 Nov 2026</time>
+                    <a href="articles/orthomosaic-image-generation.html">Orthomosaic Image Generation</a>
+                    <p>Don't we lose depth when we convert this into a flat 2D image?</p>
+                </li>
+                <li>
+                    <time datetime="2026-10-04">4 Oct 2026</time>
+                    <a href="articles/midterm-elections-2026.html">Midterm Elections 2026</a>
+                    <p>I see Texas as a big US itself.</p>
+                </li>
+                <li>
+                    <time datetime="2024-11-17">17 Nov 2024</time>
+                    <a href="articles/us-election.html">US Election 2024</a>
+                    <p>These are my observations — personal and perhaps unoriginal — but they reflect my ongoing exploration of political dynamics. :)</p>
+                </li>
+            </ul>
+        </section>
+        <section class="links">
+            <h2>Good links</h2>
+            <ul>
+                <li><a href="https://grahamduncan.blog/whats-going-on-here/">What’s Going On Here? <span>Graham Duncan</span></a></li>
+                <li><a href="https://robinpnalex.github.io/">Lil Mo</a></li>
+                <li><a href="https://beej.us/guide/bgc/">Beej’s Guide to C</a></li>
+                <li><a href="https://www.youtube.com/watch?v=PHe0bXAIuk0">How the Economic Machine Works <span>Ray Dalio</span></a></li>
+            </ul>
+        </section>
+    </main>
 </body>
-
 </html>

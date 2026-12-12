@@ -1,62 +1,133 @@
-/* One stylesheet for the whole site. One theme.
-   The colors are Solarized-inspired: a warm paper background instead of
-   white, dark warm gray instead of black. Full contrast (black on white)
-   is harsh on the eyes; these sit a step softer in both directions. */
+:root {
+    background: #fdf6e3;
+    color: #38352e;
+    --muted: #6d6555;
+    --rule: #d9cfb4;
+    --link: #17638f;
+}
 
 body {
     max-width: 40rem;
-    margin: 0 auto;
-    padding: 2rem 1rem 4rem;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.05rem;
-    line-height: 1.65;
-    color: #3d3a33; /* warm dark gray, not black */
-    background: #fdf6e3; /* Solarized "base3" paper */
-}
-
-h1 {
-    text-align: center;
-    font-size: 2.4rem;
-    margin: 2.5rem 0 0.5rem;
-}
-
-/* The row of links under the name. */
-.tagline {
-    text-align: center;
-    color: #6e6a5d;
-    margin-bottom: 3rem;
-}
-
-h2 {
-    font-size: 1.15rem;
-    margin-top: 2.5rem;
+    margin: auto;
+    padding: clamp(2rem, 7vw, 5rem) max(6%, 1rem) 5rem;
+    font: 1.125rem/1.7 Georgia, "Times New Roman", serif;
+    overflow-wrap: anywhere;
 }
 
 a {
-    color: #17638f; /* Solarized blue, darkened to stay readable on paper */
+    color: var(--link);
+    text-decoration-thickness: 1px;
+    text-decoration-color: #17638f66;
+    text-underline-offset: .18em;
 }
 
+a:hover, a:focus-visible {
+    color: #973e21;
+    text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    a { transition: color .14s, text-decoration-color .14s; }
+}
+
+:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+}
+
+h1, h2 {
+    line-height: 1.16;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+    margin: 2.25rem 0 .8rem;
+}
+
+h1 { font-size: clamp(2rem, 5vw, 2.85rem); }
+h2 { font-size: 1.55rem; }
+body > p, body > ul, .writing p { text-wrap: pretty; }
+body > p:first-child { margin: 0; }
+h1 + p { margin: 0 0 2rem; color: var(--muted); font-size: 1rem; }
+body > h2 + p { margin-top: .8rem; }
+body > ul { padding-left: 1.35em; }
+body > ul li + li { margin-top: .6em; }
+
 blockquote {
-    margin: 1rem 0;
-    padding-left: 1rem;
-    border-left: 3px solid #d9cfb4;
-    color: #5f5b4e;
+    margin: 1.75rem 0;
+    border-left: 3px solid var(--rule);
+    padding-left: 1.2rem;
+    color: #5f584a;
     font-style: italic;
 }
 
-figure {
-    margin: 1.5rem 0;
-    text-align: center;
+figure { margin: 2rem 0; text-align: center; }
+figure img { max-width: 100%; height: auto; }
+figcaption, time, .links span { color: var(--muted); font-size: .94rem; }
+
+.home header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
 }
 
-figure img {
-    max-width: 100%;
+.home h1 {
+    font-size: clamp(2.8rem, 7vw, 3.7rem);
+    margin: 0 0 .4rem -.04em;
+    letter-spacing: -.055em;
+}
+
+header img {
+    width: clamp(3.75rem, 13vw, 5.4rem);
     height: auto;
-    border: 1px solid #d9cfb4;
+    border: 4px solid #fffdf6;
+    box-shadow: 0 1px 4px #44331435;
+    transform: rotate(4deg);
+    margin-right: .35rem;
 }
 
-figcaption {
-    font-size: 0.9rem;
-    color: #6e6a5d;
-    margin-top: 0.5rem;
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.1rem;
+    font-size: 1.04rem;
+}
+
+.home h2 { margin: 2.2rem 0 1.3rem; font-style: italic; }
+.home ul { padding: 0; margin: 0; list-style: none; }
+.writing li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: .25rem 1rem;
+    line-height: 1.5;
+}
+
+.writing li + li { margin-top: 1.5rem; }
+.writing a {
+    grid-area: 1 / 1;
+    justify-self: start;
+    font-size: 1.32rem;
+    letter-spacing: -.02em;
+}
+.writing time { font-variant-numeric: lining-nums tabular-nums; }
+.writing p { grid-column: 1 / -1; margin: 0; color: #554f43; font-size: 1.06rem; }
+.links h2 { margin-bottom: .8rem; }
+.links li + li { margin-top: .3rem; }
+.links span::before { content: "— "; }
+.links span { display: inline-block; }
+
+@media (max-width: 36rem) {
+    nav { column-gap: .8rem; font-size: .98rem; }
+    .writing li { display: block; }
+    .writing time { display: block; font-size: .88rem; margin-bottom: .1rem; }
+    .writing p { margin-top: .25rem; }
+    .writing a { font-size: 1.22rem; }
+}
+
+@media (max-width: 22rem) {
+    .home header { gap: .5rem; }
+    header img { width: 3rem; }
+    nav { column-gap: .6rem; }
 }
